@@ -1,5 +1,23 @@
 # Release Notes
 
+## v0.4.3-pre.4
+
+### Fixed
+
+**Malformed aircraft photo URLs rendered as broken images (#46).**
+
+The Flightradar24 integration can report sideview thumbnail URLs with the scheme
+duplicated, for example
+`https:https://www.flightradar24.com/static/images/sideviews/thumbnails/C172.jpg`. The
+card passed that value straight into the flight-list image template's `src`, so the
+browser treated it as a malformed URL and showed a broken image.
+
+The card now normalizes `aircraft_photo_small` before rendering: it collapses repeated
+leading `http(s):` schemes and upgrades protocol-relative `//...` URLs to `https://...`.
+Valid URLs are unchanged. Because normalization happens on the flight object used by
+template rendering, custom `img_element` templates are covered as well as the default
+template.
+
 ## v0.4.3-pre.3
 
 ### Added
