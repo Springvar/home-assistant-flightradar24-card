@@ -31,7 +31,9 @@ permissions:
 
 jobs:
   build-and-upload:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which Playwright does not support yet, so the
+    # @playwright/browser-chromium install step fails. Pin until it does.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
