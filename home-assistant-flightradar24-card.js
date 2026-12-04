@@ -1048,7 +1048,17 @@ function kt(t, e) {
   const a = document.createElement("img");
   return a.setAttribute("src", `https://flagsapi.com/${t}/shiny/16.png`), a.setAttribute("title", `${e}`), a.style.position = "relative", a.style.top = "3px", a.style.left = "2px", a;
 }
-function ne(t, e, a) {
+function ne(t) {
+  if (typeof t != "string") return;
+  let e = t.trim();
+  if (!e) return;
+  let a;
+  do
+    a = e, e = e.replace(/^https?:\/*(?=https?:\/\/)/i, "");
+  while (e !== a);
+  return e.startsWith("//") ? `https:${e}` : e;
+}
+function oe(t, e, a) {
   try {
     let i = e[a];
     if (t.config.annotate) {
@@ -1062,10 +1072,10 @@ function ne(t, e, a) {
     return console.error(`[FR24Card] flightField error for field '${a}':`, i), "";
   }
 }
-function oe(t, e) {
+function re(t, e) {
   try {
     const a = Object.assign({}, e);
-    [
+    a.aircraft_photo_small = ne(a.aircraft_photo_small), [
       "flight_number",
       "callsign",
       "aircraft_registration",
@@ -1086,7 +1096,7 @@ function oe(t, e) {
       "airport_destination_country_name",
       "airport_destination_country_code"
     ].forEach((o) => {
-      a[o] = ne(t, a, o);
+      a[o] = oe(t, a, o);
     }), a.origin_flag = a.airport_origin_country_code ? kt(a.airport_origin_country_code, a.airport_origin_country_name || "").outerHTML : "", a.destination_flag = a.airport_destination_country_code ? kt(a.airport_destination_country_code, a.airport_destination_country_name || "").outerHTML : "", a.climb_descend_indicator = Math.abs(a.vertical_speed) > 100 ? a.vertical_speed > 100 ? "↑" : "↓" : "", a.alt_in_unit = a.altitude >= 17750 ? `FL${Math.round(a.altitude / 1e3) * 10}` : a.altitude > 0 ? t.units.altitude === "m" ? `${Math.round(a.altitude * 0.3048)} m` : `${Math.round(a.altitude)} ft` : void 0, a.spd_in_unit = a.ground_speed > 0 ? t.units.speed === "kmh" ? `${Math.round(a.ground_speed * 1.852)} km/h` : t.units.speed === "mph" ? `${Math.round(a.ground_speed * 1.15078)} mph` : `${Math.round(a.ground_speed)} kts` : void 0, a.approach_indicator = a.ground_speed > 70 ? a.is_approaching ? "↓" : a.is_receding ? "↑" : "" : "", a.dist_in_unit = `${Math.round(a.distance_to_tracker || 0)} ${t.units.distance}`, a.direction_info = `${Math.round(a.heading_from_tracker || 0)}° ${a.cardinal_direction_from_tracker || ""}`;
     const i = document.createElement("div");
     return i.style.clear = "both", i.className = "flight", t.selectedFlights && t.selectedFlights.includes(a.id) && (i.className += " selected"), i.innerHTML = at(t, "flight_element", a, (o) => (...r) => r?.filter((n) => n).join(o || " ")), i.addEventListener("click", (o) => {
@@ -1102,7 +1112,7 @@ var wt = {
   altitude: "ft",
   speed: "kts",
   distance: "km"
-}, re = [
+}, se = [
   {
     field: "id",
     comparator: "oneOf",
@@ -1152,7 +1162,7 @@ St();
 function xt(t, e) {
   return e.split(" ?? ").reduce((a, i) => a ?? t[i], void 0);
 }
-function se(t, e = (a) => a) {
+function le(t, e = (a) => a) {
   return function(a, i) {
     for (const o of t) {
       const { field: r, comparator: n, order: s = "ASC" } = o, l = e(o.value), u = xt(a, r), v = xt(i, r);
@@ -1215,7 +1225,7 @@ var P = {
     background_map_light_api_key: "",
     background_map_dark_api_key: ""
   },
-  sort: re,
+  sort: se,
   templates: K,
   defines: {}
 }, Ct = class {
@@ -1248,7 +1258,7 @@ var P = {
     }, this.radar.initialRange = this.radar.range, this.defines = {
       ...P.defines,
       ...t.defines
-    }, this.sortFn = se(t.sort ?? P.sort, (e) => st(this, e, void 0, (a) => {
+    }, this.sortFn = le(t.sort ?? P.sort, (e) => st(this, e, void 0, (a) => {
       this.renderDynamicOnRangeChange = a;
     })), this.templates = {
       ...P.templates,
@@ -1269,7 +1279,7 @@ var P = {
     ].includes(e), typeof this.renderDynamicFn == "function" && this.renderDynamicFn());
   }
 };
-async function le() {
+async function de() {
   if (B) return B;
   try {
     const e = await fetch("/local/flightradar24-card/runways.csv");
@@ -1287,7 +1297,7 @@ async function le() {
   if (!t.ok) throw new Error(`Failed to fetch runway data: ${t.status}`);
   return B = await t.text(), B;
 }
-async function de() {
+async function ce() {
   if (H) return H;
   try {
     const e = await fetch("/local/flightradar24-card/airports.csv");
@@ -1314,7 +1324,7 @@ function Z(t) {
   }
   return e.push(a), e;
 }
-function ce(t, e, a, i, o) {
+function pe(t, e, a, i, o) {
   let r = 0;
   a && a === t && (r += 1e3), a && a.startsWith(t) && (r += 500), e === t && (r += 900), e.startsWith(t) && (r += 400), o && `${e}${o}`.includes(t) && (r += 300);
   const n = i.toUpperCase().split(/[\s,/-]+/);
@@ -1324,9 +1334,9 @@ function ce(t, e, a, i, o) {
   }
   return i.toUpperCase().includes(t) && (r += 100), r;
 }
-async function pe(t) {
+async function ue(t) {
   if (!t || t.length < 2) return [];
-  const e = t.trim().toUpperCase(), a = [], [i, o] = await Promise.all([le(), de()]), r = /* @__PURE__ */ new Map(), n = o.split(`
+  const e = t.trim().toUpperCase(), a = [], [i, o] = await Promise.all([de(), ce()]), r = /* @__PURE__ */ new Map(), n = o.split(`
 `), s = Z(n[0]), l = s.indexOf("ident"), u = s.indexOf("name"), v = s.indexOf("iata_code");
   for (let w = 1; w < n.length; w++) {
     const A = n[w].trim();
@@ -1346,7 +1356,7 @@ async function pe(t) {
     if (!c) continue;
     const { name: p, iata: d } = c, f = O.startsWith(e), _ = d && d.toUpperCase().startsWith(e), h = p.toUpperCase().includes(e), b = z && `${O}${z}`.includes(e), I = T && `${O}${T}`.includes(e);
     if (!f && !_ && !h && !b && !I) continue;
-    const V = ce(e, O, d, p, z || T || "");
+    const V = pe(e, O, d, p, z || T || "");
     if (z) {
       const S = [];
       d && S.push(d), S.push(O), S.push(`RWY${z}`), p && S.push(`- ${p}`), a.push({
@@ -1388,10 +1398,10 @@ async function pe(t) {
   }
   return a.sort((w, A) => A.score - w.score).slice(0, 10).map(({ score: w, ...A }) => A);
 }
-var B, H, ue = G((() => {
+var B, H, fe = G((() => {
   B = null, H = null;
-})), fe = /* @__PURE__ */ Pt({ Flightradar24CardEditor: () => ft }), ft, zt = G((() => {
-  ue(), tt(), St(), At(), ft = class extends HTMLElement {
+})), he = /* @__PURE__ */ Pt({ Flightradar24CardEditor: () => ft }), ft, zt = G((() => {
+  fe(), tt(), St(), At(), ft = class extends HTMLElement {
     constructor() {
       super(), this._config = {}, this._openSections = /* @__PURE__ */ new Set(["basic-settings"]), this._openConditions = /* @__PURE__ */ new Set(), this._openFeatures = /* @__PURE__ */ new Set(), this._openAnnotations = /* @__PURE__ */ new Set(), this._mapModal = null, this._internalUpdate = !1, this._shadowRoot = this.attachShadow({ mode: "open" });
     }
@@ -3829,7 +3839,7 @@ var B, H, ue = G((() => {
             return;
           }
           d && (d.innerHTML = '<div class="runway-dropdown-loading">⏳ Searching runways...</div>', d.style.display = "block"), _ = window.setTimeout(() => {
-            pe(b).then((I) => {
+            ue(b).then((I) => {
               d && (I.length === 0 ? d.innerHTML = '<div class="runway-dropdown-empty">No runways found</div>' : (d.innerHTML = I.map((V) => `<div class="runway-dropdown-item" data-runway-result='${JSON.stringify(V.data)}'>${V.displayText}</div>`).join(""), d.querySelectorAll(".runway-dropdown-item").forEach((V) => {
                 V.addEventListener("click", () => {
                   const S = JSON.parse(V.getAttribute("data-runway-result")), gt = this._config.radar || {}, it = [...gt.local_features || []], X = { ...it[p] };
@@ -4364,7 +4374,7 @@ var B, H, ue = G((() => {
 zt();
 var $t = "___CARD_VERSION___";
 $t !== "___CARD_VERSION___" && console.info(`%cFLIGHTRADAR24-CARD%c v${$t} `, "color: #236597; font-weight: bold", "color: inherit; font-weight: normal");
-var he = class extends HTMLElement {
+var ge = class extends HTMLElement {
   constructor() {
     super(), this._radarResizeObserver = null, this._zoomCleanup = null, this._updateRequired = !0, this._timer = null, this._unsubStateChangesPromise = null, this._intersectionObserver = null, this._visibilityChangeHandler = null, this._layoutOptions = null;
     try {
@@ -4382,7 +4392,7 @@ var he = class extends HTMLElement {
     }
   }
   static async getConfigElement(t) {
-    await Promise.resolve().then(() => (zt(), fe));
+    await Promise.resolve().then(() => (zt(), he));
     const e = document.createElement("flightradar24-radar-card-editor");
     return e.setConfig(t), e;
   }
@@ -4568,7 +4578,7 @@ var he = class extends HTMLElement {
       } else {
         const n = this.cardState.config.max_flights;
         (n && n > 0 ? o.slice(0, n) : o).forEach((s, l) => {
-          const u = oe(this.cardState, s);
+          const u = re(this.cardState, s);
           l === 0 && (u.className += " first"), e.appendChild(u);
         });
       }
@@ -4685,7 +4695,7 @@ var he = class extends HTMLElement {
     return this.cardState.hass;
   }
 };
-customElements.define("flightradar24-radar-card", he);
+customElements.define("flightradar24-radar-card", ge);
 typeof window < "u" && (window.customCards = window.customCards || [], window.customCards.push({
   type: "flightradar24-radar-card",
   name: "Flightradar24 Radar Card",

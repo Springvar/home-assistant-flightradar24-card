@@ -2,6 +2,7 @@ import { renderFlag } from './flag';
 import { parseTemplate } from '../utils/template';
 import { applyConditions } from '../utils/filter';
 import { handleFlightTap } from '../utils/action';
+import { normalizeUrl } from '../utils/url';
 import type { Flight, ExtendedFlight } from '../types/flight';
 import type { AnnotationConfig } from '../types/config';
 import type { CardState } from '../types/cardState';
@@ -30,6 +31,7 @@ function flightField(cardState: CardState, flight: Flight, field: string): strin
 export function renderFlight(cardState: CardState, _flight: Flight): HTMLDivElement {
     try {
         const flight = Object.assign({}, _flight) as ExtendedFlight;
+        flight.aircraft_photo_small = normalizeUrl(flight.aircraft_photo_small);
         const stringFields = [
             'flight_number',
             'callsign',
